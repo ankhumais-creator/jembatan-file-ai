@@ -1,0 +1,39 @@
+JEMBATAN FILE AI — Panduan singkat
+==================================
+
+Fungsi: menambah tombol "📁 File PC" di situs chat AI (ChatGPT, Claude, Gemini,
+AI Studio, DeepSeek, Perplexity, Copilot, Grok, Qwen, Mistral, Meta AI, Kimi, Z.ai).
+Anda pilih file/folder di PC, lalu isinya dimasukkan ke chat.
+
+CARA PASANG DARI ZIP (Chrome atau Edge)
+1. Ekstrak file zip (klik kanan -> "Extract All" / "Ekstrak Semua") ke folder yang tetap.
+   Jangan hapus atau pindahkan folder itu; browser memuat ekstensi langsung dari sana.
+2. Buka  chrome://extensions   (di Edge: edge://extensions)
+3. Nyalakan "Developer mode" / "Mode pengembang" (pojok kanan atas; di Edge di kiri bawah).
+4. Klik "Load unpacked" / "Muat yang belum dibuka".
+5. Pilih folder hasil ekstrak (folder yang berisi manifest.json).
+6. Buka / muat ulang (F5) halaman chat AI. Tombol "📁 File PC" muncul di kanan layar.
+
+CARA PAKAI
+- Klik "📁 File PC" -> "Pilih file…" atau "Pilih folder…".
+- Centang file yang mau dikirim. Yang otomatis TIDAK dicentang:
+    rahasia?     (.env, kunci, password)  -> jangan kirim ke AI kecuali yakin
+    biner        (gambar, PDF, Word, zip)  -> pakai "Lampirkan asli"
+    besar / otomatis / hasil build         -> biasanya tidak perlu
+  Folder seperti node_modules dan .git dilewati sama sekali.
+- Tombol:
+    Tempel ke chat  -> isi file masuk ke kotak chat sebagai teks
+    Lampirkan .txt  -> semua file digabung jadi satu .txt lalu dilampirkan (bagus untuk banyak file)
+    Lampirkan asli  -> file aslinya dilampirkan (PDF, Word, gambar)
+    Salin           -> disalin, tinggal Ctrl+V
+- Tulis pertanyaan Anda, lalu kirim seperti biasa.
+- Tombol "📁 File PC" bisa digeser naik-turun.
+
+PRIVASI
+Ekstensi ini tidak mengirim apa pun ke internet. Teks yang ditempel baru
+terkirim ke perusahaan AI saat Anda menekan tombol kirim di chat. File yang
+dilampirkan biasanya langsung diunggah oleh situs chat begitu dilampirkan.
+Ekstensi ini tidak berafiliasi dengan ChatGPT, Claude, Gemini, atau layanan lain yang disebut.
+
+SETELAH MENGUBAH FILE EKSTENSI
+Buka chrome://extensions lalu klik ikon "muat ulang" (⟳) pada Jembatan File AI.

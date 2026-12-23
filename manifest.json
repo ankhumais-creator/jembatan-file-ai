@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Jembatan File AI",
+  "version": "1.0.1",
+  "description": "Pilih file atau folder di PC, lalu masukkan isinya ke chat AI (ChatGPT, Claude, Gemini, DeepSeek, dll).",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "ikon/16.png",
+    "32": "ikon/32.png",
+    "48": "ikon/48.png",
+    "128": "ikon/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://aistudio.google.com/*",
+        "https://chat.deepseek.com/*",
+        "https://www.perplexity.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://grok.com/*",
+        "https://chat.qwen.ai/*",
+        "https://chat.mistral.ai/*",
+        "https://www.meta.ai/*",
+        "https://www.kimi.com/*",
+        "https://chat.z.ai/*",
+        "https://z.ai/*",
+        "https://chatglm.cn/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
