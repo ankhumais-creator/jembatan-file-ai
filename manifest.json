@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Jembatan File AI",
   "version": "1.0.1",
-  "description": "Pilih file atau folder di PC, lalu masukkan isinya ke chat AI (ChatGPT, Claude, Gemini, DeepSeek, dll).",
+  "description": "Masukin isi file atau folder dari PC ke chat AI (ChatGPT, Claude, Gemini, DeepSeek, dll).",
   "permissions": ["storage"],
   "icons": {
     "16": "ikon/16.png",

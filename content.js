@@ -101,7 +101,7 @@
     const included = [];
     const skipped = [];
     for (const it of chosen) {
-      if (it.binary) { skipped.push(it.path + ' (biner, pakai "Lampirkan file asli")'); continue; }
+      if (it.binary) { skipped.push(it.path + ' (biner, pakai "Lampirkan asli")'); continue; }
       let text = await it.file.text();
       if (text.slice(0, 8000).includes('\u0000')) { skipped.push(it.path + ' (biner)'); continue; }
       text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
@@ -298,7 +298,7 @@
   .card button.link { color:var(--muted); font-size:13px; }
   .card :focus-visible { outline:2px solid var(--fg); outline-offset:2px; }
 </style>
-<div class="fab" title="Jembatan File AI — geser untuk memindah">📁 File PC</div>
+<div class="fab" title="Jembatan File AI: geser buat mindahin">📁 File PC</div>
 <div class="panel" role="dialog" aria-label="Jembatan File AI">
   <header>Jembatan File AI <button class="x" title="Tutup (Esc)">×</button></header>
   <div class="sec">
@@ -317,27 +317,27 @@
   <div class="sec" style="border-bottom:0;border-top:1px solid var(--line)">
     <div class="row" style="justify-content:space-between">
       <span class="summary"></span>
-      <label class="opt"><input type="checkbox" class="tree" checked> Sertakan struktur folder</label>
+      <label class="opt"><input type="checkbox" class="tree" checked> Ikutkan struktur folder</label>
     </div>
     <div class="row" style="margin-top:8px">
       <button class="b primary" data-act="paste">Tempel ke chat</button>
-      <button class="b" data-act="attach-txt" title="Gabungkan semua file teks jadi satu .txt lalu lampirkan">Lampirkan .txt</button>
-      <button class="b" data-act="attach-orig" title="Lampirkan file aslinya (cocok untuk PDF, Word, gambar)">Lampirkan asli</button>
+      <button class="b" data-act="attach-txt" title="Semua file teks digabung jadi satu .txt, lalu dilampirkan">Lampirkan .txt</button>
+      <button class="b" data-act="attach-orig" title="Lampirkan file aslinya (pas buat PDF, Word, gambar)">Lampirkan asli</button>
       <button class="b" data-act="copy">Salin</button>
     </div>
     <div class="status"></div>
   </div>
   <div class="foot">
     <a class="saran" target="_blank" rel="noopener noreferrer">Kirim saran</a>
-    <a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung dengan donasi</a>
+    <a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung pakai donasi</a>
   </div>
   <div class="don" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="don-t" aria-describedby="don-i">
       <h2 id="don-t">Aplikasi ini gratis</h2>
-      <p id="don-i">Kalau berguna, kamu bisa mendukungnya dengan donasi. Jumlahnya bebas.</p>
+      <p id="don-i">Kalau kepake, boleh dukung pakai donasi. Jumlahnya bebas.</p>
       <a class="b primary" data-don="qris" href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Donasi lewat QRIS</a>
-      <button class="b" type="button" data-don="nanti">Nanti saja</button>
-      <button class="link" type="button" data-don="sudah">Saya sudah berdonasi</button>
+      <button class="b" type="button" data-don="nanti">Nanti aja</button>
+      <button class="link" type="button" data-don="sudah">Aku sudah donasi</button>
     </div>
   </div>
 </div>
@@ -441,7 +441,7 @@
       if (visible.length > MAX_ROWS) {
         const more = document.createElement('div');
         more.className = 'empty';
-        more.textContent = `…dan ${fmtNum(visible.length - MAX_ROWS)} file lagi. Pakai kotak cari untuk menyaring.`;
+        more.textContent = `…dan ${fmtNum(visible.length - MAX_ROWS)} file lagi. Pakai kotak cari buat saring.`;
         frag.append(more);
       }
       ui.list.append(frag);
@@ -460,7 +460,7 @@
       ? `Dipilih ${fmtNum(chosen.length)} file · ${fmtSize(textBytes)} teks · ±${fmtNum(tokens)} token`
       : 'Belum ada file dipilih';
     ui.summary.style.color = tokens > 100000 ? 'var(--warn)' : '';
-    ui.summary.title = tokens > 100000 ? 'Sangat besar — mungkin melebihi batas chat. Kurangi file atau pakai "Lampirkan .txt".' : '';
+    ui.summary.title = tokens > 100000 ? 'Isinya besar banget, mungkin lewat batas chat. Kurangi file atau pakai "Lampirkan .txt".' : '';
     shadow.querySelectorAll('[data-act=paste],[data-act=attach-txt],[data-act=attach-orig],[data-act=copy]')
       .forEach((b) => { b.disabled = chosen.length === 0; });
   }
@@ -488,7 +488,7 @@
     setStatus('Membaca file…');
     try {
       const b = await buildBundle();
-      if (!b.text) { setStatus('Tidak ada file teks yang bisa dibaca. Untuk PDF/Word/gambar, pakai "Lampirkan file asli".', true); return; }
+      if (!b.text) { setStatus('Nggak ada file teks yang kebaca. Buat PDF/Word/gambar, pakai "Lampirkan asli".', true); return; }
       await fn(b);
     } catch (err) {
       setStatus('Gagal: ' + (err && err.message ? err.message : err), true);
@@ -515,29 +515,29 @@
     } else if (act === 'paste') {
       await withBundle(async (b) => {
         if (insertText(b.text)) {
-          setStatus(`✓ ${b.included.length} file ditempel ke kotak chat. Tulis pertanyaan Anda lalu kirim.`);
+          setStatus(`✓ ${b.included.length} file ditempel ke kotak chat. Tulis pertanyaanmu lalu kirim.`);
         } else {
           await copyText(b.text);
-          setStatus('Kotak chat tidak ditemukan. Isi sudah disalin — klik kotak chat lalu tekan Ctrl+V.', true);
+          setStatus('Kotak chat nggak ketemu. Isinya sudah disalin. Klik kotak chat, lalu pencet Ctrl+V.', true);
         }
       });
     } else if (act === 'attach-txt') {
       await withBundle(async (b) => {
         const file = new File([b.text], bundleFileName(), { type: 'text/plain' });
         const how = attachFiles([file]);
-        if (how) setStatus(`✓ ${file.name} (${b.included.length} file) dilampirkan. Tunggu sampai selesai terunggah, lalu kirim.`);
-        else { download(file); setStatus(`Situs ini menolak lampiran otomatis. ${file.name} sudah diunduh — seret file itu ke kotak chat.`, true); }
+        if (how) setStatus(`✓ ${file.name} (${b.included.length} file) dilampirkan. Tunggu selesai diunggah, lalu kirim.`);
+        else { download(file); setStatus(`Situs ini nolak lampiran otomatis. ${file.name} sudah diunduh, tinggal seret ke kotak chat.`, true); }
       });
     } else if (act === 'attach-orig') {
       const files = items.filter((i) => i.checked).map((i) => i.file);
-      if (files.length > 10) setStatus('Banyak situs AI membatasi 10–20 lampiran sekaligus; sebagian mungkin ditolak.');
+      if (files.length > 10) setStatus('Banyak situs AI batasi 10–20 lampiran sekaligus. Sebagian bisa ditolak.');
       const how = attachFiles(files);
-      if (how) setStatus(`✓ ${files.length} file asli dikirim ke tombol lampiran situs. Tunggu sampai selesai terunggah.`);
-      else setStatus('Situs ini menolak lampiran otomatis. Pakai tombol lampiran (📎) bawaan situs.', true);
+      if (how) setStatus(`✓ ${files.length} file asli dikirim ke tombol lampiran situs. Tunggu selesai diunggah.`);
+      else setStatus('Situs ini nolak lampiran otomatis. Pakai tombol lampiran (📎) bawaan situs.', true);
     } else if (act === 'copy') {
       await withBundle(async (b) => {
         const ok = await copyText(b.text);
-        setStatus(ok ? `✓ ${b.included.length} file disalin. Tempel dengan Ctrl+V.` : 'Gagal menyalin ke clipboard.', !ok);
+        setStatus(ok ? `✓ ${b.included.length} file disalin. Tempel pakai Ctrl+V.` : 'Gagal salin. Coba lagi.', !ok);
       });
     }
   });
