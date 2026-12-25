@@ -5,6 +5,13 @@
   if (window.__jembatanFileAI) return;
   window.__jembatanFileAI = true;
 
+  // ---------- Bahasa ----------
+  // Pilihan di panel dulu; kalau belum memilih, ikut bahasa browser atau zona waktu.
+  const OTOMATIS = (navigator.languages || [navigator.language]).some((l) => /^(id|in)\b/i.test(l)) ||
+    /^Asia\/(Jakarta|Pontianak|Makassar|Ujung_Pandang|Jayapura)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'id' : 'en';
+  let bahasa = OTOMATIS;
+  const t = (id, en) => bahasa === 'id' ? id : en;
+
   // ---------- Aturan penyaringan ----------
   // Folder sistem yang isinya tidak berguna untuk AI: tidak ditampilkan sama sekali.
   const SKIP_DIRS = new Set([
@@ -35,7 +42,13 @@
 
   const extOf = (p) => { const m = /\.([^./]+)$/.exec(p); return m ? m[1].toLowerCase() : ''; };
   const fmtSize = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
-  const fmtNum = (n) => Math.round(n).toLocaleString('id-ID');
+  const fmtNum = (n) => Math.round(n).toLocaleString(bahasa === 'id' ? 'id-ID' : 'en-US');
+  const enFiles = (n) => fmtNum(n) + (n === 1 ? ' file' : ' files');
+  // Kunci tag dipakai di kode dan CSS; cuma tulisannya yang ikut bahasa.
+  const namaTag = (tag) => ({
+    'rahasia?': t('rahasia?', 'secret?'), biner: t('biner', 'binary'), 'hasil build': t('hasil build', 'build output'),
+    otomatis: t('otomatis', 'auto'), besar: t('besar', 'large'), kosong: t('kosong', 'empty')
+  })[tag];
 
   // ---------- Daftar file ----------
   /** @type {{path:string,file:File,size:number,binary:boolean,tag:string,checked:boolean}[]} */
@@ -101,27 +114,28 @@
     const included = [];
     const skipped = [];
     for (const it of chosen) {
-      if (it.binary) { skipped.push(it.path + ' (biner, pakai "Lampirkan asli")'); continue; }
+      if (it.binary) { skipped.push(it.path + t(' (biner, pakai "Lampirkan asli")', ' (binary, use "Attach originals")')); continue; }
       let text = await it.file.text();
-      if (text.slice(0, 8000).includes('\u0000')) { skipped.push(it.path + ' (biner)'); continue; }
+      if (text.slice(0, 8000).includes('\u0000')) { skipped.push(it.path + t(' (biner)', ' (binary)')); continue; }
       text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
       included.push(it.path);
       const fence = fenceFor(text);
       parts.push(`----- FILE: ${it.path} -----\n${fence}${LANG[extOf(it.path)] || ''}\n${text}${text.endsWith('\n') ? '' : '\n'}${fence}`);
     }
     if (!included.length) return { text: '', included, skipped };
-    let out = `Berikut isi ${included.length} file dari PC saya.\n\n`;
-    if (ui.tree.checked && included.length > 1) out += `Struktur:\n\`\`\`text\n${buildTree(included)}\n\`\`\`\n\n`;
+    const n = included.length;
+    let out = t(`Berikut isi ${n} file dari PC saya.`, n === 1 ? 'Here is 1 file from my PC.' : `Here are ${n} files from my PC.`) + '\n\n';
+    if (ui.tree.checked && n > 1) out += `${t('Struktur', 'Structure')}:\n\`\`\`text\n${buildTree(included)}\n\`\`\`\n\n`;
     out += parts.join('\n\n');
-    if (skipped.length) out += `\n\n(Tidak disertakan: ${skipped.join(', ')})`;
+    if (skipped.length) out += `\n\n(${t('Tidak disertakan', 'Not included')}: ${skipped.join(', ')})`;
     return { text: out, included, skipped };
   }
 
   // ---------- Interaksi dengan halaman chat ----------
   let lastEditable = null;
   document.addEventListener('focusin', (e) => {
-    const t = e.composedPath()[0];
-    if (t instanceof Element && !host.contains(t) && isEditable(t)) lastEditable = t;
+    const el = e.composedPath()[0];
+    if (el instanceof Element && !host.contains(el) && isEditable(el)) lastEditable = el;
   }, true);
 
   function isEditable(el) {
@@ -287,6 +301,7 @@
   input[type=checkbox] { accent-color:var(--accent); margin:0; }
   .foot { display:flex; justify-content:center; gap:18px; padding:6px 14px; border-top:1px solid var(--line); font-size:11px; }
   .foot a { color:var(--muted); }
+  .foot select { border:0; padding:0; background:var(--bg); color:var(--muted); font-size:11px; cursor:pointer; }
   .don { position:absolute; inset:0; z-index:1; display:flex; overflow:auto; padding:12px; background:rgba(0,0,0,.55); }
   .don[hidden] { display:none; }
   .card { margin:auto; width:100%; max-width:320px; display:flex; flex-direction:column; gap:8px; padding:16px; background:var(--bg); border:1px solid var(--line); border-radius:12px; }
@@ -298,38 +313,39 @@
   .card button.link { color:var(--muted); font-size:13px; }
   .card :focus-visible { outline:2px solid var(--fg); outline-offset:2px; }
 </style>
-<div class="fab" title="Jembatan File AI: geser buat mindahin">📁 File PC</div>
+<div class="fab"></div>
 <div class="panel" role="dialog" aria-label="Jembatan File AI">
-  <header>Jembatan File AI <button class="x" title="Tutup (Esc)">×</button></header>
+  <header>Jembatan File AI <button class="x">×</button></header>
   <div class="sec">
     <div class="row">
-      <button class="b" data-act="pick-files">Pilih file…</button>
-      <button class="b" data-act="pick-folder">Pilih folder…</button>
-      <button class="link" data-act="clear" style="margin-left:auto">Kosongkan daftar</button>
+      <button class="b" data-act="pick-files"></button>
+      <button class="b" data-act="pick-folder"></button>
+      <button class="link" data-act="clear" style="margin-left:auto"></button>
     </div>
-    <input class="search" type="search" placeholder="Cari file di daftar…">
+    <input class="search" type="search">
     <div class="row muted" style="margin-top:6px">
       <span class="info"></span>
-      <span style="margin-left:auto"><button class="link" data-act="all">Centang semua</button> · <button class="link" data-act="none">Hapus centang</button></span>
+      <span style="margin-left:auto"><button class="link" data-act="all"></button> · <button class="link" data-act="none"></button></span>
     </div>
   </div>
   <div class="list"></div>
   <div class="sec" style="border-bottom:0;border-top:1px solid var(--line)">
     <div class="row" style="justify-content:space-between">
       <span class="summary"></span>
-      <label class="opt"><input type="checkbox" class="tree" checked> Ikutkan struktur folder</label>
+      <label class="opt"><input type="checkbox" class="tree" checked> <span></span></label>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="b primary" data-act="paste">Tempel ke chat</button>
-      <button class="b" data-act="attach-txt" title="Semua file teks digabung jadi satu .txt, lalu dilampirkan">Lampirkan .txt</button>
-      <button class="b" data-act="attach-orig" title="Lampirkan file aslinya (pas buat PDF, Word, gambar)">Lampirkan asli</button>
-      <button class="b" data-act="copy">Salin</button>
+      <button class="b primary" data-act="paste"></button>
+      <button class="b" data-act="attach-txt"></button>
+      <button class="b" data-act="attach-orig"></button>
+      <button class="b" data-act="copy"></button>
     </div>
     <div class="status"></div>
   </div>
   <div class="foot">
-    <a class="saran" target="_blank" rel="noopener noreferrer">Kirim saran</a>
-    <a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung pakai donasi</a>
+    <a class="saran" target="_blank" rel="noopener noreferrer"></a>
+    <a class="dukung" href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung pakai donasi</a>
+    <select class="bhs"><option value=""></option><option value="id">Indonesia</option><option value="en">English</option></select>
   </div>
   <div class="don" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="don-t" aria-describedby="don-i">
@@ -364,7 +380,33 @@
 
   let versi = '';
   try { versi = chrome.runtime.getManifest().version; } catch (_) { /* abaikan */ }
-  $('.saran').href = 'https://kodokapp.com/saran?app=jembatan&v=' + encodeURIComponent(versi);
+
+  // Teks yang nggak berubah sendiri: diisi di sini, diulang tiap bahasa diganti.
+  // Popup dan tautan donasi cuma ada di versi Indonesia, jadi teksnya tetap di markup.
+  function tulisTeks() {
+    const isi = (s, v, a) => { const el = $(s); if (a) el.setAttribute(a, v); else el.textContent = v; };
+    isi('.fab', t('📁 File PC', '📁 PC files'));
+    isi('.fab', t('Jembatan File AI: geser buat mindahin', 'Jembatan File AI: drag to move'), 'title');
+    isi('.x', t('Tutup (Esc)', 'Close (Esc)'), 'title');
+    isi('[data-act=pick-files]', t('Pilih file…', 'Choose files…'));
+    isi('[data-act=pick-folder]', t('Pilih folder…', 'Choose folder…'));
+    isi('[data-act=clear]', t('Kosongkan daftar', 'Clear list'));
+    isi('.search', t('Cari file di daftar…', 'Search the list…'), 'placeholder');
+    isi('[data-act=all]', t('Centang semua', 'Select all'));
+    isi('[data-act=none]', t('Hapus centang', 'Select none'));
+    isi('.opt span', t('Ikutkan struktur folder', 'Include folders'));
+    isi('[data-act=paste]', t('Tempel ke chat', 'Paste into chat'));
+    isi('[data-act=attach-txt]', t('Lampirkan .txt', 'Attach .txt'));
+    isi('[data-act=attach-txt]', t('Semua file teks digabung jadi satu .txt, lalu dilampirkan', 'Combines all text files into one .txt, then attaches it'), 'title');
+    isi('[data-act=attach-orig]', t('Lampirkan asli', 'Attach originals'));
+    isi('[data-act=attach-orig]', t('Lampirkan file aslinya (pas buat PDF, Word, gambar)', 'Attaches the files as they are (good for PDF, Word, images)'), 'title');
+    isi('[data-act=copy]', t('Salin', 'Copy'));
+    isi('.saran', t('Kirim saran', 'Send feedback'));
+    $('.saran').href = t('https://kodokapp.com/saran', 'https://kodokapp.com/en/feedback') + '?app=jembatan&v=' + encodeURIComponent(versi);
+    $('.dukung').hidden = bahasa !== 'id';
+    isi('.bhs', t('Bahasa', 'Language'), 'aria-label');
+    isi('.bhs option', t('Otomatis', 'Automatic'));
+  }
 
   // ---------- Popup donasi (sekali per halaman, saat panel pertama dibuka) ----------
   let donasiDicek = false;
@@ -372,7 +414,7 @@
     if (donasiDicek) return;
     donasiDicek = true;
     ambil('sudah_donasi', (v) => {
-      if (v.sudah_donasi === '1' || !ui.panel.classList.contains('open')) return;
+      if (v.sudah_donasi === '1' || bahasa !== 'id' || !ui.panel.classList.contains('open')) return;
       ui.don.hidden = false;
       $('[data-don=qris]').focus();
     });
@@ -411,7 +453,8 @@
       .filter(({ it }) => !q || it.path.toLowerCase().includes(q));
     ui.list.textContent = '';
     if (!items.length) {
-      ui.list.innerHTML = '<div class="empty">Belum ada file.<br>Klik <b>Pilih file…</b> atau <b>Pilih folder…</b> di atas.</div>';
+      ui.list.innerHTML = t('<div class="empty">Belum ada file.<br>Klik <b>Pilih file…</b> atau <b>Pilih folder…</b> di atas.</div>',
+        '<div class="empty">No files yet.<br>Click <b>Choose files…</b> or <b>Choose folder…</b> above.</div>');
     } else {
       const frag = document.createDocumentFragment();
       visible.slice(0, MAX_ROWS).forEach(({ it, idx }) => {
@@ -427,10 +470,10 @@
         p.textContent = '‎' + it.path + '‎';
         row.append(cb, p);
         if (it.tag) {
-          const t = document.createElement('span');
-          t.className = 'tag ' + it.tag;
-          t.textContent = it.tag;
-          row.append(t);
+          const tg = document.createElement('span');
+          tg.className = 'tag ' + it.tag;
+          tg.textContent = namaTag(it.tag);
+          row.append(tg);
         }
         const s = document.createElement('span');
         s.className = 's';
@@ -441,13 +484,15 @@
       if (visible.length > MAX_ROWS) {
         const more = document.createElement('div');
         more.className = 'empty';
-        more.textContent = `…dan ${fmtNum(visible.length - MAX_ROWS)} file lagi. Pakai kotak cari buat saring.`;
+        const sisa = visible.length - MAX_ROWS;
+        more.textContent = t(`…dan ${fmtNum(sisa)} file lagi. Pakai kolom pencarian buat nyaring.`, `…and ${enFiles(sisa)} more. Use the search box to narrow the list.`);
         frag.append(more);
       }
       ui.list.append(frag);
     }
     ui.info.textContent = items.length
-      ? `${fmtNum(items.length)} file` + (skippedCount ? ` · ${fmtNum(skippedCount)} file folder sistem dilewati` : '')
+      ? t(`${fmtNum(items.length)} file`, enFiles(items.length)) +
+        (skippedCount ? t(` · ${fmtNum(skippedCount)} file di folder sistem dilewati`, ` · ${enFiles(skippedCount)} in system folders skipped`) : '')
       : '';
     updateSummary();
   }
@@ -457,10 +502,12 @@
     const textBytes = chosen.filter((i) => !i.binary).reduce((s, i) => s + i.size, 0);
     const tokens = textBytes / 4;
     ui.summary.textContent = chosen.length
-      ? `Dipilih ${fmtNum(chosen.length)} file · ${fmtSize(textBytes)} teks · ±${fmtNum(tokens)} token`
-      : 'Belum ada file dipilih';
+      ? t(`Dipilih ${fmtNum(chosen.length)} file · ${fmtSize(textBytes)} teks · ±${fmtNum(tokens)} token`,
+          `${enFiles(chosen.length)} selected · ${fmtSize(textBytes)} of text · ~${fmtNum(tokens)} tokens`)
+      : t('Belum ada file dipilih', 'No files selected');
     ui.summary.style.color = tokens > 100000 ? 'var(--warn)' : '';
-    ui.summary.title = tokens > 100000 ? 'Isinya besar banget, mungkin lewat batas chat. Kurangi file atau pakai "Lampirkan .txt".' : '';
+    ui.summary.title = tokens > 100000 ? t('Teksnya kebanyakan, mungkin lewat batas chat. Kurangi file atau pakai "Lampirkan .txt".',
+      'That’s a lot of text and may go over the chat limit. Pick fewer files or use "Attach .txt".') : '';
     shadow.querySelectorAll('[data-act=paste],[data-act=attach-txt],[data-act=attach-orig],[data-act=copy]')
       .forEach((b) => { b.disabled = chosen.length === 0; });
   }
@@ -485,20 +532,20 @@
   }
 
   async function withBundle(fn) {
-    setStatus('Membaca file…');
+    setStatus(t('Membaca file…', 'Reading files…'));
     try {
       const b = await buildBundle();
-      if (!b.text) { setStatus('Nggak ada file teks yang kebaca. Buat PDF/Word/gambar, pakai "Lampirkan asli".', true); return; }
+      if (!b.text) { setStatus(t('Nggak ada file teks yang kebaca. Buat PDF/Word/gambar, pakai "Lampirkan asli".', 'No readable text files. For PDF, Word, or images, use "Attach originals".'), true); return; }
       await fn(b);
     } catch (err) {
-      setStatus('Gagal: ' + (err && err.message ? err.message : err), true);
+      setStatus(t('Gagal: ', 'Failed: ') + (err && err.message ? err.message : err), true);
     }
   }
 
   function bundleFileName() {
     const first = items.find((i) => i.checked);
     const root = first ? first.path.split('/')[0].replace(/\.[^.]+$/, '') : 'file';
-    return `konteks-${root}.txt`;
+    return t(`konteks-${root}.txt`, `context-${root}.txt`);
   }
 
   shadow.addEventListener('click', async (e) => {
@@ -515,29 +562,29 @@
     } else if (act === 'paste') {
       await withBundle(async (b) => {
         if (insertText(b.text)) {
-          setStatus(`✓ ${b.included.length} file ditempel ke kotak chat. Tulis pertanyaanmu lalu kirim.`);
+          setStatus(t(`✓ ${b.included.length} file ditempel ke kotak chat. Tulis pertanyaanmu lalu kirim.`, `✓ Pasted ${enFiles(b.included.length)} into the chat box. Type your question, then send.`));
         } else {
           await copyText(b.text);
-          setStatus('Kotak chat nggak ketemu. Isinya sudah disalin. Klik kotak chat, lalu pencet Ctrl+V.', true);
+          setStatus(t('Kotak chat nggak ketemu. Isinya sudah disalin. Klik kotak chat, lalu pencet Ctrl+V.', "Can't find the chat box. The text is copied. Click the chat box, then press Ctrl+V."), true);
         }
       });
     } else if (act === 'attach-txt') {
       await withBundle(async (b) => {
         const file = new File([b.text], bundleFileName(), { type: 'text/plain' });
         const how = attachFiles([file]);
-        if (how) setStatus(`✓ ${file.name} (${b.included.length} file) dilampirkan. Tunggu selesai diunggah, lalu kirim.`);
-        else { download(file); setStatus(`Situs ini nolak lampiran otomatis. ${file.name} sudah diunduh, tinggal seret ke kotak chat.`, true); }
+        if (how) setStatus(t(`✓ ${file.name} (${b.included.length} file) dilampirkan. Tunggu selesai diunggah, lalu kirim.`, `✓ Attached ${file.name} (${enFiles(b.included.length)}). Wait for the upload to finish, then send.`));
+        else { download(file); setStatus(t(`Situs ini nolak lampiran otomatis. ${file.name} sudah diunduh, tinggal seret ke kotak chat.`, `This site blocks automatic attachments. Downloaded ${file.name}. Drag it into the chat box.`), true); }
       });
     } else if (act === 'attach-orig') {
       const files = items.filter((i) => i.checked).map((i) => i.file);
-      if (files.length > 10) setStatus('Banyak situs AI batasi 10–20 lampiran sekaligus. Sebagian bisa ditolak.');
+      if (files.length > 10) setStatus(t('Banyak situs AI membatasi maksimal 10–20 lampiran sekaligus. Sebagian bisa ditolak.', 'Many AI sites allow only 10–20 attachments at once. Some may be rejected.'));
       const how = attachFiles(files);
-      if (how) setStatus(`✓ ${files.length} file asli dikirim ke tombol lampiran situs. Tunggu selesai diunggah.`);
-      else setStatus('Situs ini nolak lampiran otomatis. Pakai tombol lampiran (📎) bawaan situs.', true);
+      if (how) setStatus(t(`✓ ${files.length} file asli dikirim ke tombol lampiran situs. Tunggu selesai diunggah.`, `✓ Sent ${enFiles(files.length)} to the site's attach button. Wait for the upload to finish.`));
+      else setStatus(t('Situs ini nolak lampiran otomatis. Pakai tombol lampiran (📎) bawaan situs.', "This site blocks automatic attachments. Use the site's own attach button (📎)."), true);
     } else if (act === 'copy') {
       await withBundle(async (b) => {
         const ok = await copyText(b.text);
-        setStatus(ok ? `✓ ${b.included.length} file disalin. Tempel pakai Ctrl+V.` : 'Gagal salin. Coba lagi.', !ok);
+        setStatus(ok ? t(`✓ ${b.included.length} file disalin. Tempel pakai Ctrl+V.`, `✓ Copied ${enFiles(b.included.length)}. Paste with Ctrl+V.`) : t('Gagal salin. Coba lagi.', 'Copy failed. Try again.'), !ok);
       });
     }
   });
@@ -566,6 +613,19 @@
     });
   })();
 
+  // ---------- Pilihan bahasa ----------
+  function pakaiBahasa(pilihan) {
+    if (pilihan !== 'id' && pilihan !== 'en') pilihan = '';
+    bahasa = pilihan || OTOMATIS;
+    $('.bhs').value = pilihan;
+    if (bahasa !== 'id') tutupDonasi();
+    tulisTeks();
+    setStatus('');
+    render();
+  }
+  $('.bhs').addEventListener('change', (e) => { simpan({ bahasa: e.target.value }); pakaiBahasa(e.target.value); });
+
   document.documentElement.appendChild(host);
-  render();
+  pakaiBahasa('');
+  ambil('bahasa', (v) => pakaiBahasa(v.bahasa));
 })();

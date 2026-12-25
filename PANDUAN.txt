@@ -6,7 +6,7 @@ AI Studio, DeepSeek, Perplexity, Copilot, Grok, Qwen, Mistral, Meta AI, Kimi, Z.
 Pilih file atau folder di PC, isinya langsung masuk ke chat.
 
 CARA PASANG DARI ZIP (Chrome atau Edge)
-1. Ekstrak file zip (klik kanan -> "Extract All" / "Ekstrak Semua") ke folder yang tetap.
+1. Ekstrak file zip (klik kanan -> "Extract All" / "Ekstrak Semua") ke folder permanen.
    Foldernya jangan dihapus atau dipindah, soalnya browser membacanya langsung dari situ.
 2. Buka  chrome://extensions   (di Edge: edge://extensions)
 3. Nyalakan "Developer mode" / "Mode pengembang" (pojok kanan atas, di Edge kiri bawah).
@@ -28,11 +28,12 @@ CARA PAKAI
     Salin           -> disalin, tinggal Ctrl+V
 - Tulis pertanyaanmu, lalu kirim kayak biasa.
 - Tombol "📁 File PC" bisa digeser naik turun.
+- Bahasa: pilih Otomatis, Indonesia, atau English di bagian bawah panel.
 
 PRIVASI
 Ekstensi ini nggak mengirim apa pun ke internet. Teks yang ditempel baru sampai ke
-perusahaan AI waktu kamu pencet tombol kirim di chat. File yang dilampirkan biasanya
-langsung diunggah situs chat begitu dilampirkan.
+perusahaan AI waktu kamu pencet tombol kirim di chat. Begitu kamu lampirkan, filenya
+biasanya langsung diunggah situs chat.
 Ekstensi ini nggak ada hubungannya dengan ChatGPT, Claude, Gemini, atau layanan lain di atas.
 
 HABIS MENGUBAH FILE EKSTENSI

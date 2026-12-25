@@ -1,0 +1,40 @@
+JEMBATAN FILE AI: quick guide
+=============================
+
+This extension adds a "📁 PC files" button to AI chat sites (ChatGPT, Claude, Gemini,
+AI Studio, DeepSeek, Perplexity, Copilot, Grok, Qwen, Mistral, Meta AI, Kimi, Z.ai).
+Choose files or a folder on your PC, and the contents go straight into the chat.
+
+INSTALL FROM THE ZIP (Chrome or Edge)
+1. Unzip the file (right-click -> "Extract All") into a folder that will stay put.
+   Don't delete or move that folder. The browser reads the extension straight from it.
+2. Open  chrome://extensions   (in Edge: edge://extensions)
+3. Turn on "Developer mode" (top right; in Edge, bottom left).
+4. Click "Load unpacked".
+5. Pick the unzipped folder (the one with manifest.json in it).
+6. Open or reload (F5) your AI chat page. The "📁 PC files" button shows up on the right.
+
+HOW TO USE IT
+- Click "📁 PC files" -> "Choose files…" or "Choose folder…".
+- Check the files you want to send. These aren't checked for you:
+    secret?   (.env, keys, passwords)     -> don't send to an AI unless you're sure
+    binary    (images, PDF, Word, zip)    -> use "Attach originals"
+    large / auto / build output           -> you usually don't need them
+  Folders like node_modules and .git are skipped entirely.
+- The buttons:
+    Paste into chat   -> file contents go into the chat box as text
+    Attach .txt       -> all files combined into one .txt, then attached (good for many files)
+    Attach originals  -> attaches the files as they are (PDF, Word, images)
+    Copy              -> copies the text, then press Ctrl+V
+- Type your question and send it as usual.
+- You can drag the "📁 PC files" button up and down.
+- Language: pick Automatic, Indonesia, or English at the bottom of the panel.
+
+PRIVACY
+This extension sends nothing to the internet. Pasted text only reaches the AI company
+when you press send in the chat. Files you attach are usually uploaded by the chat site
+right away.
+This extension isn't affiliated with ChatGPT, Claude, Gemini, or the other services above.
+
+AFTER CHANGING THE EXTENSION FILES
+Open chrome://extensions and click the reload icon (⟳) on Jembatan File AI.
